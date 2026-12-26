@@ -109,7 +109,7 @@ def hermes_install_dir(hermes_home: Path) -> Path:
 def _json_object(path: Path) -> dict[str, object]:
     try:
         data = json.loads((read_bounded_text(path) or "").removeprefix("\ufeff"))
-    except ValueError:
+    except (ValueError, RecursionError):
         return {}
     return data if isinstance(data, dict) else {}
 

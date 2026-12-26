@@ -89,8 +89,9 @@ class HermesAppInstallTest(unittest.TestCase):
             with self.subTest(data=data):
                 self.manifest(data)
                 self.assertIsNone(hermes_app_at(self.launcher))
-        (self.payload / "manifest.json").write_text("{", encoding="utf-8")
-        self.assertIsNone(hermes_app_at(self.launcher))
+        for text in ("{", "[" * 100_000):
+            (self.payload / "manifest.json").write_text(text, encoding="utf-8")
+            self.assertIsNone(hermes_app_at(self.launcher))
 
     def test_the_python_must_be_a_file_inside_the_app(self) -> None:
         for named in (None, 3, "", "/usr/bin/python3", "../../python3", "tools/gone/python3"):
