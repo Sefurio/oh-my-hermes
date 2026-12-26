@@ -37,8 +37,9 @@ Only an attended platform can set it. `ATTENDED_PLATFORMS` is an allowlist of
 the host platform ids where a person types the turn's message; every other id
 -- `webhook`, `msgraph_webhook`, `api_server`, `batch`, `cron`, `subagent`, an
 empty id, a plugin platform this list has not read -- records "not requested".
-A single-query run (`HERMES_SINGLE_QUERY_SESSION=1`, Hermes `oneshot`, which
-reaches the hook as platform `cli`) and a process started for a kanban task
+A single-query run (`HERMES_SINGLE_QUERY_SESSION=1`, or the gateway's own
+`host_finite_turn` when it runs the turn; both reach the hook as platform
+`cli`) and a process started for a kanban task
 (`HERMES_KANBAN_TASK`) are unattended too, as are a host-synthesized notice, a
 tracker event, and a delegated child session.
 
@@ -427,11 +428,14 @@ def clear_turn(session_id: object) -> None:
 
 
 def _unattended(platform: str, delegated: bool) -> bool:
+    from .hooks.session_attendance import host_finite_turn  # at the call: the hooks package imports this module
+
     return (
         delegated
         or platform not in ATTENDED_PLATFORMS
         or bool(os.environ.get(KANBAN_TASK_ENV))
         or os.environ.get(SINGLE_QUERY_ENV) == "1"
+        or host_finite_turn() is True
     )
 
 
