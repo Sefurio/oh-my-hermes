@@ -38,7 +38,7 @@ the host platform ids where a person types the turn's message; every other id
 -- `webhook`, `msgraph_webhook`, `api_server`, `batch`, `cron`, `subagent`, an
 empty id, a plugin platform this list has not read -- records "not requested".
 A single-query run (`HERMES_SINGLE_QUERY_SESSION=1`, or the gateway's own
-`host_finite_turn` when it runs the turn; both reach the hook as platform
+`finite_turn_required` when it runs the turn; both reach the hook as platform
 `cli`) and a process started for a kanban task
 (`HERMES_KANBAN_TASK`) are unattended too, as are a host-synthesized notice, a
 tracker event, and a delegated child session.
@@ -427,15 +427,19 @@ def clear_turn(session_id: object) -> None:
     note_turn(session_id, "")
 
 
-def _unattended(platform: str, delegated: bool) -> bool:
-    from .hooks.session_attendance import host_finite_turn  # at the call: the hooks package imports this module
+def _gateway_finite_turn() -> bool:
+    """`session_attendance.host_finite_turn` is True, read here: this module imports nothing of the bundle."""
+    finite = getattr(sys.modules.get("gateway.session_finite"), "finite_turn_required", None)
+    return callable(finite) and finite() is True
 
+
+def _unattended(platform: str, delegated: bool) -> bool:
     return (
         delegated
         or platform not in ATTENDED_PLATFORMS
         or bool(os.environ.get(KANBAN_TASK_ENV))
         or os.environ.get(SINGLE_QUERY_ENV) == "1"
-        or host_finite_turn() is True
+        or _gateway_finite_turn()
     )
 
 
