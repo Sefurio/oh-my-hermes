@@ -545,7 +545,7 @@ def _payload_hermes_root(exe: Path) -> Path | None:
         return None
     try:
         repo = json.loads((payload / "manifest.json").read_text(encoding="utf-8-sig"))["repo"]
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, RecursionError, KeyError, TypeError):
         return None
     if not isinstance(repo, str) or repo in ("", ".", "..") or Path(repo).name != repo:
         return None
